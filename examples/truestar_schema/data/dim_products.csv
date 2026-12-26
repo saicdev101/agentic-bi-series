@@ -1,0 +1,19 @@
+product_id,product_name,category,unit_cost_usd
+PROD-001,Truestar Edge Terminal Pro,Hardware,240.00
+PROD-002,Truestar Edge Terminal Lite,Hardware,130.00
+PROD-003,Truestar Smart Kiosk Hub,Hardware,410.00
+PROD-004,Truestar Handheld Scanner X2,Hardware,115.00
+PROD-005,Truestar Countertop Display,Hardware,175.00
+PROD-006,Truestar Dock & Charger Kit,Accessories,22.00
+PROD-007,Truestar Thermal Receipt Pack,Accessories,9.00
+PROD-008,Truestar Protective Rugged Case,Accessories,14.00
+PROD-009,Truestar USB-C Hub Adapter,Accessories,18.00
+PROD-010,Truestar Counter Stand Mount,Accessories,26.00
+PROD-011,Truestar Extended Battery Pack,Accessories,28.00
+PROD-012,Truestar Analytics Add-On License,Software,15.00
+PROD-013,Truestar Multi-Store Sync Pack,Software,20.00
+PROD-014,Truestar Inventory Forecast Module,Software,25.00
+PROD-015,Truestar Automated Returns Connector,Software,12.00
+PROD-016,Truestar Loyalty Engine Add-On,Software,18.00
+PROD-017,Truestar API Integration Pack,Software,22.00
+PROD-018,Truestar Priority Support Bundle,Software,10.00

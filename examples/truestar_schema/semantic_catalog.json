@@ -1,0 +1,158 @@
+{
+  "company": "Truestar Commerce",
+  "domain": "Omnichannel Retail & B2B/B2C Subscription Commerce (100% Synthetic)",
+  "currency": "USD",
+  "horizon": "2025-01 to 2026-12 (24 months)",
+  "tables": {
+    "dim_date": {
+      "file": "data/dim_date.csv",
+      "grain": "1 row per calendar day (730 rows)",
+      "primary_key": ["date_key"],
+      "dimensions": ["fiscal_year", "fiscal_quarter", "calendar_month", "is_weekend"]
+    },
+    "dim_customers": {
+      "file": "data/dim_customers.csv",
+      "grain": "1 row per customer (120 rows)",
+      "primary_key": ["customer_id"],
+      "dimensions": ["customer_name", "customer_segment", "region", "country_code", "signup_date", "account_status", "churn_date", "churn_reason"]
+    },
+    "dim_products": {
+      "file": "data/dim_products.csv",
+      "grain": "1 row per product SKU (18 rows)",
+      "primary_key": ["product_id"],
+      "dimensions": ["product_name", "category", "unit_cost_usd"]
+    },
+    "fact_orders": {
+      "file": "data/fact_orders.csv",
+      "grain": "1 row per order_id (includes completed, canceled, and pending orders)",
+      "foreign_keys": ["customer_id -> dim_customers", "order_date -> dim_date"],
+      "additive_measures": ["shipping_usd"],
+      "notes": "Always filter order_status = 'completed' for realized sales and shipping. Never join directly to both fact_order_items and fact_returns without pre-aggregating, or shipping_usd will fan out."
+    },
+    "fact_order_items": {
+      "file": "data/fact_order_items.csv",
+      "grain": "1 row per order_item_id (line-item grain; 1:N from fact_orders)",
+      "foreign_keys": ["order_id -> fact_orders", "product_id -> dim_products"],
+      "additive_measures": ["quantity", "gross_amount_usd", "discount_usd", "cogs_usd"],
+      "accounting_identity": "net_billed_item_revenue = gross_amount_usd - discount_usd"
+    },
+    "fact_returns": {
+      "file": "data/fact_returns.csv",
+      "grain": "1 row per return_id (0:N from fact_order_items; includes approved, rejected, and pending returns)",
+      "foreign_keys": ["order_item_id -> fact_order_items", "return_date -> dim_date"],
+      "additive_measures": ["refund_usd"],
+      "notes": "Only return_status = 'approved' reduces Finance Net Revenue."
+    },
+    "fact_subscriptions": {
+      "file": "data/fact_subscriptions.csv",
+      "grain": "subscription_id x snapshot_month (monthly recurring snapshot; semi-additive across time)",
+      "foreign_keys": ["customer_id -> dim_customers"],
+      "additive_measures": ["mrr_usd"],
+      "notes": "Never sum mrr_usd across multiple months to compute ARR; filter to a single snapshot_month (e.g., latest month) and subscription_status = 'active', then multiply by 12 for ARR."
+    },
+    "fact_monthly_plan": {
+      "file": "data/fact_monthly_plan.csv",
+      "grain": "calendar_month x region (Annual Operating Plan targets, 2025-2026)",
+      "foreign_keys": ["region -> dim_customers.region"],
+      "additive_measures": ["plan_retail_net_revenue_usd", "plan_mrr_usd", "plan_gross_profit_usd"],
+      "notes": "Pre-aggregate actuals to calendar_month x region before joining to fact_monthly_plan to avoid fan-out."
+    }
+  },
+  "kpi_definitions": [
+    {
+      "id": "gross_bookings",
+      "label": "Gross Bookings (Sales Ops)",
+      "synonyms": ["gross sales", "gross order value", "top-line bookings"],
+      "table": "fact_order_items + fact_orders",
+      "formula": "SUM(i.gross_amount_usd) WHERE o.order_status = 'completed'",
+      "format": "currency",
+      "when_to_use": "Sales Ops demand tracking before discounts and customer returns.",
+      "not_the_same_as": "retail_net_revenue (which subtracts discounts and approved returns)."
+    },
+    {
+      "id": "retail_net_revenue",
+      "label": "Retail Net Revenue (Finance)",
+      "synonyms": ["net revenue", "net product sales", "recognized retail revenue"],
+      "table": "fact_orders + fact_order_items + fact_returns (pre-aggregated)",
+      "formula": "SUM(i.gross_amount_usd - i.discount_usd) - SUM(COALESCE(approved_refunds, 0)) WHERE o.order_status = 'completed'",
+      "format": "currency",
+      "when_to_use": "Finance P&L reporting for one-time retail orders.",
+      "not_the_same_as": "gross_bookings or active_mrr."
+    },
+    {
+      "id": "retail_gross_profit",
+      "label": "Retail Gross Profit",
+      "synonyms": ["gross margin dollars", "product profit"],
+      "table": "fact_orders + fact_order_items + fact_returns (pre-aggregated)",
+      "formula": "retail_net_revenue - SUM(i.cogs_usd) WHERE o.order_status = 'completed'",
+      "format": "currency"
+    },
+    {
+      "id": "retail_gross_margin_pct",
+      "label": "Retail Gross Margin %",
+      "synonyms": ["margin pct", "gross margin"],
+      "table": "fact_orders + fact_order_items + fact_returns (pre-aggregated)",
+      "formula": "retail_gross_profit / NULLIF(retail_net_revenue, 0) * 100",
+      "format": "percent"
+    },
+    {
+      "id": "aov",
+      "label": "Average Order Value (AOV)",
+      "synonyms": ["basket size", "avg order size"],
+      "table": "fact_orders + fact_order_items",
+      "formula": "SUM(i.gross_amount_usd - i.discount_usd) / NULLIF(COUNT(DISTINCT o.order_id), 0) WHERE o.order_status = 'completed'",
+      "format": "currency"
+    },
+    {
+      "id": "return_rate_pct",
+      "label": "Approved Return Rate %",
+      "synonyms": ["refund rate", "returns pct"],
+      "table": "fact_orders + fact_order_items + fact_returns (pre-aggregated)",
+      "formula": "SUM(COALESCE(approved_refunds, 0)) / NULLIF(SUM(i.gross_amount_usd - i.discount_usd), 0) * 100",
+      "format": "percent"
+    },
+    {
+      "id": "shipping_revenue",
+      "label": "Completed Shipping Fees",
+      "synonyms": ["shipping total", "freight revenue"],
+      "table": "fact_orders",
+      "formula": "SUM(shipping_usd) WHERE order_status = 'completed'",
+      "format": "currency",
+      "notes": "Compute directly from fact_orders (order grain) so line-item joins do not inflate totals."
+    },
+    {
+      "id": "active_mrr",
+      "label": "Active Monthly Recurring Revenue (MRR)",
+      "synonyms": ["MRR", "recurring revenue"],
+      "table": "fact_subscriptions",
+      "formula": "SUM(mrr_usd) WHERE subscription_status = 'active' AND snapshot_month = '<target_month>'",
+      "format": "currency",
+      "when_to_use": "SaaS/subscription run-rate for a specific snapshot month.",
+      "not_the_same_as": "retail_net_revenue (do not sum MRR across 12 months as ARR)."
+    },
+    {
+      "id": "active_arr",
+      "label": "Active Annual Recurring Revenue (ARR)",
+      "synonyms": ["ARR", "annualized recurring revenue"],
+      "table": "fact_subscriptions",
+      "formula": "SUM(mrr_usd) * 12 WHERE subscription_status = 'active' AND snapshot_month = '<target_month>'",
+      "format": "currency"
+    },
+    {
+      "id": "plan_attainment_pct",
+      "label": "Retail Net Revenue Plan Attainment %",
+      "synonyms": ["budget attainment", "actual vs plan"],
+      "table": "actuals (monthly x region) + fact_monthly_plan",
+      "formula": "actual_retail_net_revenue / NULLIF(plan_retail_net_revenue_usd, 0) * 100",
+      "format": "percent"
+    }
+  ],
+  "agent_guardrails": [
+    "Always compute ratio KPIs (AOV, Return Rate %, Gross Margin %, Plan Attainment %) as a ratio of sums, never AVG() over pre-computed ratios.",
+    "Always filter fact_orders.order_status = 'completed' for realized retail metrics and fact_returns.return_status = 'approved' for Finance refund deductions.",
+    "Never join fact_orders directly to fact_order_items and fact_returns in one flat query without pre-aggregating fact_returns to order_item_id and keeping order-level shipping_usd at order grain.",
+    "Distinguish clearly between Sales Ops Gross Bookings (before discounts and returns) and Finance Retail Net Revenue (after discounts and approved returns).",
+    "Never sum fact_subscriptions.mrr_usd across multiple months to calculate ARR; MRR is a monthly snapshot (semi-additive across time).",
+    "Pre-aggregate actuals to calendar_month x region before joining to fact_monthly_plan."
+  ]
+}

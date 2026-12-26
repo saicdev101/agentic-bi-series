@@ -1,0 +1,18 @@
+[
+  {
+    "id": "shipping_by_channel_2026",
+    "question": "How much did each channel collect in shipping fees on completed orders in 2026?",
+    "params": {"start_date": "2026-01-01", "end_date": "2027-01-01"},
+    "key": "sales_channel",
+    "value": "shipping_usd",
+    "absolute_tolerance_usd": "0.01"
+  },
+  {
+    "id": "shipping_by_channel_empty_period",
+    "question": "How much did each channel collect in shipping fees on completed orders in 2024?",
+    "params": {"start_date": "2024-01-01", "end_date": "2025-01-01"},
+    "key": "sales_channel",
+    "value": "shipping_usd",
+    "absolute_tolerance_usd": "0.01"
+  }
+]

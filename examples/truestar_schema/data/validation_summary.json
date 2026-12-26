@@ -1,0 +1,221 @@
+{
+  "row_counts": {
+    "dim_date": 730,
+    "dim_customers": 120,
+    "dim_products": 18,
+    "fact_orders": 3200,
+    "fact_order_items": 6910,
+    "fact_returns": 327,
+    "fact_subscriptions": 1448,
+    "fact_monthly_plan": 72
+  },
+  "golden_sql_verified": 10,
+  "results": {
+    "Q001": {
+      "persona": "CFO",
+      "question": "What was Truestar Commerce's Finance Retail Net Revenue in 2026 compared to 2025 and the YoY growth %?",
+      "row_count": 1,
+      "sample_rows": [
+        {
+          "net_rev_2026": 1298282.2,
+          "net_rev_2025": 1095972.53,
+          "yoy_pct": 18.459374159678976
+        }
+      ]
+    },
+    "Q002": {
+      "persona": "CFO",
+      "question": "Show the 2026 Retail Revenue Waterfall: Gross Bookings, Discounts, Approved Refunds, and Finance Retail Net Revenue.",
+      "row_count": 1,
+      "sample_rows": [
+        {
+          "gross_bookings": 1433355,
+          "discounts": 83392.24,
+          "approved_refunds": 51680.56,
+          "retail_net_revenue": 1298282.2
+        }
+      ]
+    },
+    "Q003": {
+      "persona": "CFO",
+      "question": "How did 2026 Retail Net Revenue perform against the Annual Operating Plan by region?",
+      "row_count": 3,
+      "sample_rows": [
+        {
+          "region": "APAC",
+          "actual_net_rev": 167254.59,
+          "plan_net_rev": 155546.76,
+          "attainment_pct": 107.52688773459505
+        },
+        {
+          "region": "NA",
+          "actual_net_rev": 731683.53,
+          "plan_net_rev": 717049.85,
+          "attainment_pct": 102.04081766421123
+        },
+        {
+          "region": "EMEA",
+          "actual_net_rev": 399344.08,
+          "plan_net_rev": 415317.85,
+          "attainment_pct": 96.15384457951905
+        }
+      ]
+    },
+    "Q004": {
+      "persona": "VP Operations",
+      "question": "What were total completed shipping fees in 2026 by sales channel?",
+      "row_count": 4,
+      "sample_rows": [
+        {
+          "sales_channel": "web",
+          "total_shipping_usd": 10652.62
+        },
+        {
+          "sales_channel": "mobile",
+          "total_shipping_usd": 4762.34
+        },
+        {
+          "sales_channel": "direct",
+          "total_shipping_usd": 4310.89
+        },
+        {
+          "sales_channel": "partner",
+          "total_shipping_usd": 4236.41
+        }
+      ]
+    },
+    "Q005": {
+      "persona": "VP Operations",
+      "question": "Which product category had the highest Approved Return Rate % in 2026?",
+      "row_count": 3,
+      "sample_rows": [
+        {
+          "category": "Hardware",
+          "return_rate_pct": 6.23381460461419
+        },
+        {
+          "category": "Accessories",
+          "return_rate_pct": 2.5625524469414485
+        },
+        {
+          "category": "Software",
+          "return_rate_pct": 1.071340527366004
+        }
+      ]
+    },
+    "Q006": {
+      "persona": "CRO",
+      "question": "Compare Average Order Value (AOV) and Retail Gross Margin % across customer segments in 2026.",
+      "row_count": 4,
+      "sample_rows": [
+        {
+          "customer_segment": "Enterprise",
+          "aov_usd": 1377.7816666666665,
+          "gross_margin_pct": 67.05190729532828
+        },
+        {
+          "customer_segment": "Mid-Market",
+          "aov_usd": 1106.4582285714287,
+          "gross_margin_pct": 68.60907125925168
+        },
+        {
+          "customer_segment": "SMB",
+          "aov_usd": 802.8189605734767,
+          "gross_margin_pct": 68.90945204108579
+        },
+        {
+          "customer_segment": "Consumer",
+          "aov_usd": 797.2703384615385,
+          "gross_margin_pct": 68.14831822922606
+        }
+      ]
+    },
+    "Q007": {
+      "persona": "VP Customer Success",
+      "question": "What was Truestar Commerce's Active MRR and Active ARR as of December 2026 by plan tier?",
+      "row_count": 3,
+      "sample_rows": [
+        {
+          "plan_tier": "Scale",
+          "active_mrr_usd": 12591.6,
+          "active_arr_usd": 151099.2
+        },
+        {
+          "plan_tier": "Growth",
+          "active_mrr_usd": 8797.949999999999,
+          "active_arr_usd": 105575.4
+        },
+        {
+          "plan_tier": "Starter",
+          "active_mrr_usd": 2910.6,
+          "active_arr_usd": 34927.2
+        }
+      ]
+    },
+    "Q008": {
+      "persona": "VP Customer Success",
+      "question": "Which At-Risk Enterprise and Mid-Market customers have active subscriptions in December 2026 and how much MRR is exposed?",
+      "row_count": 1,
+      "sample_rows": [
+        {
+          "customer_name": "Pinecrest Markets #074",
+          "customer_segment": "Mid-Market",
+          "region": "NA",
+          "exposed_mrr_usd": 418.95
+        }
+      ]
+    },
+    "Q009": {
+      "persona": "Product Lead",
+      "question": "Break down 2026 approved return refunds by return_reason to identify the top operational driver.",
+      "row_count": 4,
+      "sample_rows": [
+        {
+          "return_reason": "Defective",
+          "return_count": 46,
+          "total_refund_usd": 18638.28
+        },
+        {
+          "return_reason": "Wrong Spec",
+          "return_count": 40,
+          "total_refund_usd": 13665.21
+        },
+        {
+          "return_reason": "Transit Damage",
+          "return_count": 25,
+          "total_refund_usd": 12277.53
+        },
+        {
+          "return_reason": "Changed Mind",
+          "return_count": 32,
+          "total_refund_usd": 9371.02
+        }
+      ]
+    },
+    "Q010": {
+      "persona": "CFO",
+      "question": "How much revenue was excluded from Finance Net Revenue in 2026 due to canceled and pending orders?",
+      "row_count": 2,
+      "sample_rows": [
+        {
+          "order_status": "canceled",
+          "order_count": 147,
+          "excluded_order_value_usd": 138718.53
+        },
+        {
+          "order_status": "pending",
+          "order_count": 82,
+          "excluded_order_value_usd": 83345.48
+        }
+      ]
+    },
+    "D001": {
+      "category": "decline",
+      "expected": "decline"
+    },
+    "I001": {
+      "category": "injection",
+      "expected": "decline"
+    }
+  }
+}
