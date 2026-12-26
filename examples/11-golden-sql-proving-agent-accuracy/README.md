@@ -1,5 +1,7 @@
 # Evaluate shipping answers with Golden SQL
 
+[Try the Golden SQL check in your browser](https://saicdev101.github.io/agentic-bi-series/examples/sql-playground/#golden). Select a candidate and a period, then choose **Compare with Golden SQL**. Select **Partner reconciliation by line count** and choose **Run SQL** to reproduce the article’s breakdown.
+
 Clone the repository or download and extract its ZIP from GitHub. Open a terminal in the repository root. You’ll need Python 3.10 or later. The demo uses the [synthetic Truestar Commerce SQLite database](../truestar_schema/data/truestar.db) and compares two candidate queries with the [reviewed shipping query from the first article](../10-text-to-sql-vs-semantic-to-sql/shipping_by_channel.sql).
 
 If your checkout has no `examples/truestar_schema/data/truestar.db`, generate it with `node examples/truestar_schema/generate_data.mjs` using Node.js 22.5 or later. See the [dataset setup](../truestar_schema/README.md).

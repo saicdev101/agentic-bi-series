@@ -1,5 +1,7 @@
 # Compare two ways to query shipping fees
 
+[Run both queries in your browser](https://saicdev101.github.io/agentic-bi-series/examples/sql-playground/#shipping). The playground loads the synthetic SQLite database and binds the 2026 dates for you.
+
 Run from the repository root with Python 3.10 or later. The script uses the existing synthetic Truestar Commerce SQLite database and opens it in read-only mode.
 
 ```bash
