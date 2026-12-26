@@ -93,7 +93,7 @@ function renderTable(columns, rows, captionText) {
 }
 
 function startWorker(restarting = false) {
-  worker = new Worker("worker.js");
+  worker = new Worker("worker.js?v=3");
   const finish = () => {
     clearTimeout(timeout);
     busy = false;
