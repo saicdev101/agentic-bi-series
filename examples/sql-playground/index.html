@@ -17,6 +17,7 @@
     <nav aria-label="Article examples">
       <a href="#shipping">Text-to-SQL vs. Semantic-to-SQL</a>
       <a href="#golden">Testing with Golden SQL</a>
+      <a href="#parity">SQL and DAX filter context</a>
     </nav>
     <section aria-labelledby="editor-heading">
       <h2 id="editor-heading">SQL editor</h2>
@@ -24,6 +25,10 @@
         <label>Query <select id="preset" disabled></select></label>
         <label>Period <select id="period" disabled></select></label>
       </div>
+      <label id="channel-controls" hidden>Selected channels
+        <select id="channels" multiple size="4"><option value="partner" selected>Partner</option><option value="direct" selected>Direct</option><option value="web">Web</option><option value="mobile">Mobile</option></select>
+        <small>Hold Ctrl or Command to select multiple channels. Queries execute in SQLite.</small>
+      </label>
       <label for="sql">Editable SQL</label>
       <textarea id="sql" rows="12" spellcheck="false" disabled></textarea>
       <div class="actions">

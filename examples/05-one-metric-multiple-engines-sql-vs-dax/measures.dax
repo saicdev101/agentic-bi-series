@@ -1,0 +1,18 @@
+-- Create these as three separate measures on fact_orders.
+Shipping Fees =
+CALCULATE(
+    SUM(fact_orders[shipping_usd]),
+    KEEPFILTERS(fact_orders[order_status] = "completed")
+)
+
+Shipping Share - All Channels =
+DIVIDE(
+    [Shipping Fees],
+    CALCULATE([Shipping Fees], REMOVEFILTERS(fact_orders[sales_channel]))
+)
+
+Shipping Share - Selected Channels =
+DIVIDE(
+    [Shipping Fees],
+    CALCULATE([Shipping Fees], ALLSELECTED(fact_orders[sales_channel]))
+)

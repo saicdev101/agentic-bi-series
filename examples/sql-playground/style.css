@@ -28,3 +28,8 @@ td, th { padding: .5rem .65rem; border-bottom: 1px solid #52617c; text-align: le
 .pass { color: #6ee7b7; }
 .fail { color: #fbbf24; }
 footer { font-size: .9rem; }
+
+#channel-controls { margin-bottom: 1rem; }
+#channel-controls[hidden] { display: none; }
+#channels { display: block; min-width: 12rem; }
+small { font-weight: 400; color: #cbd5e1; }

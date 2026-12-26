@@ -14,6 +14,7 @@ function query(sql, params) {
   return database.exec(sql, {
     ":start_date": params.start_date,
     ":end_date": params.end_date,
+    ...(params.channels === undefined ? {} : { ":channels": params.channels }),
   });
 }
 

@@ -1,6 +1,9 @@
 const shipping = "../10-text-to-sql-vs-semantic-to-sql/";
 const evaluation = "../11-golden-sql-proving-agent-accuracy/";
+const parity = "../05-one-metric-multiple-engines-sql-vs-dax/";
 const queries = {
+  allshare: ["Share across all channels", parity + "all_channels.sql"],
+  selectedshare: ["Share within selected channels", parity + "selected_channels.sql"],
   raw: ["Raw SQL with item join", shipping + "naive.sql"],
   golden: ["Reviewed order-grain SQL", shipping + "shipping_by_channel.sql"],
   equivalent: ["Equivalent query", evaluation + "equivalent.sql"],
@@ -9,6 +12,7 @@ const queries = {
 };
 const lessons = {
   shipping: ["raw", "golden"],
+  parity: ["allshare", "selectedshare"],
   golden: ["regressed", "equivalent", "golden", "reconcile"],
 };
 const preset = document.querySelector("#preset");
@@ -18,6 +22,7 @@ const run = document.querySelector("#run");
 const compare = document.querySelector("#compare");
 const status = document.querySelector("#status");
 const output = document.querySelector("#results");
+const channels = document.querySelector("#channels");
 let worker, timeout, cases, sources;
 let ready = false;
 let busy = false;
@@ -27,7 +32,8 @@ function updateControls() {
   period.disabled = !ready || busy || preset.value === "reconcile";
   editor.disabled = !ready || busy;
   run.disabled = !ready || busy;
-  compare.disabled = run.disabled || preset.value === "reconcile";
+  compare.disabled = run.disabled || preset.value === "reconcile" || location.hash === "#parity";
+  channels.disabled = !ready || busy;
 }
 
 function message(text, className = "") {
@@ -49,7 +55,8 @@ function applyPreset() {
 
 function applyLesson() {
   if (!sources) return;
-  const lesson = location.hash === "#golden" ? "golden" : "shipping";
+  const lesson = Object.hasOwn(lessons, location.hash.slice(1)) ? location.hash.slice(1) : "shipping";
+  document.querySelector("#channel-controls").hidden = lesson !== "parity";
   for (const link of document.querySelectorAll("nav a")) {
     if (link.hash === "#" + lesson) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
@@ -63,7 +70,7 @@ function renderTable(columns, rows, captionText) {
   table.createCaption().textContent = captionText;
   const header = table.createTHead().insertRow();
   const body = table.createTBody();
-  const moneyColumns = new Set(["shipping_usd", "extra_usd", "Reviewed USD", "Query USD", "Difference USD"]);
+  const moneyColumns = new Set(["shipping_usd", "extra_usd", "denominator_usd", "share_pct", "Reviewed USD", "Query USD", "Difference USD"]);
   const numericColumns = columns.map((column, index) =>
     moneyColumns.has(column) || rows.some(row => typeof row[index] === "number"));
   columns.forEach((column, index) => {
@@ -129,7 +136,8 @@ function execute(type) {
   output.replaceChildren();
   message("Running query…");
   const test = cases[Number(period.value)];
-  worker.postMessage({ type, sql, params: test.params, golden: sources.golden, test });
+  const params = { ...test.params, channels: JSON.stringify([...channels.selectedOptions].map(option => option.value)) };
+  worker.postMessage({ type, sql, params, golden: sources.golden, test });
   timeout = setTimeout(() => {
     worker.terminate();
     ready = false;
@@ -162,6 +170,7 @@ async function initialize() {
 window.addEventListener("hashchange", applyLesson);
 preset.addEventListener("change", applyPreset);
 period.addEventListener("change", resetResults);
+channels.addEventListener("change", resetResults);
 run.addEventListener("click", () => execute("run"));
 compare.addEventListener("click", () => execute("compare"));
 initialize();
