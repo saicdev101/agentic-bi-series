@@ -2,7 +2,7 @@
 
 All data comes from the synthetic Truestar Commerce fixture.
 
-[Open the browser example](https://saicdev101.github.io/agentic-bi-series/examples/sql-playground/#parity).
+[Open the browser example](https://sm-devhub.github.io/agentic-bi-series/examples/sql-playground/#parity).
 
 Run from the repository root with Node.js 22.13 or newer.
 
