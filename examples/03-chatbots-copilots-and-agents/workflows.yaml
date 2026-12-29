@@ -1,0 +1,16 @@
+# Illustrative workflow configurations for a synthetic weekly sales review.
+chatbot:
+  user_task: Explain average order value.
+  allowed_actions: [explain_metric_definition]
+  completion: Send explanation in chat.
+copilot:
+  user_task: Help compare each store with its own recent average.
+  allowed_actions: [suggest_measure, explain_filter_context]
+  completion: Show a draft measure for analyst review.
+agent:
+  trigger: Monday preparation
+  goal: Draft a summary of unusual store sales.
+  allowed_tools: [read_weekly_sales, read_store_calendar]
+  max_tool_calls: 4
+  completion: Save a draft with evidence or report what is missing.
+  human_approval_required_for: [send_summary, publish_report, change_targets]
