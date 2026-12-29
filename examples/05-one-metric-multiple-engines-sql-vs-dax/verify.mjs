@@ -27,5 +27,5 @@ try {
         assert.notEqual(partner(rows).shipping_usd, 4236.41);
     }
     console.log("PASS SQL totals, denominator policies, channel selections, empty period, and changed dates.");
-    console.log("DAX runtime verification is a separate Power BI check. See README.md.");
+    console.log("For the independent Python report simulation, see README.md.");
 } finally { db.close(); }
